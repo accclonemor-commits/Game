@@ -2,86 +2,157 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Cloud Field · Retro Dock</title>
+<title>Game của Hoàng</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#05010f;--fg:#f4ecff;--accent:#ff7ad9;--dock:rgba(10,4,28,.72);--line:#b78cff;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--bg:#07060f;--fg:#f5f2ff;--muted:rgba(245,242,255,.68);--a:#8b5cf6;--b:#ec4899;--c:#22d3ee;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:"Press Start 2P",ui-monospace,Menlo,monospace;overflow:hidden}
-.shader-frame{position:fixed;inset:0}
-canvas{width:100%;height:100%;display:block;image-rendering:auto}
-.dock{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:8px;background:var(--dock);border:3px solid var(--line);box-shadow:4px 4px 0 #000;max-width:calc(100% - 16px);z-index:2}
-.dock a{display:block;width:64px;padding:10px 0;text-align:center;font-size:9px;color:var(--fg);text-decoration:none;border:2px solid transparent;background:rgba(255,255,255,.06);white-space:nowrap;overflow:hidden}
-.dock a:hover{border-color:var(--accent);color:var(--accent)}
-.hero{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;pointer-events:none;z-index:1}
-h1{font-size:clamp(20px,5vw,44px);line-height:1.5;margin:0 0 20px;text-shadow:4px 4px 0 #000}
-p{font-size:clamp(9px,1.6vw,12px);line-height:2;margin:0;opacity:.85;text-shadow:2px 2px 0 #000}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Be Vietnam Pro",system-ui,sans-serif;overflow-x:hidden}
+body.lock{overflow:hidden}
+
+/* nền màu để kính khúc xạ */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75;animation:float 18s ease-in-out infinite alternate}
+.b1{width:60vmax;height:60vmax;left:-15vmax;top:-10vmax;background:var(--a)}
+.b2{width:50vmax;height:50vmax;right:-15vmax;top:30vh;background:var(--b);animation-delay:-6s}
+.b3{width:45vmax;height:45vmax;left:20vw;bottom:-20vmax;background:var(--c);animation-delay:-12s}
+@keyframes float{to{transform:translate(8vmax,-6vmax) scale(1.15)}}
+
+/* liquid glass */
+.glass{position:relative;overflow:hidden;border-radius:28px;
+background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.04));
+-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);
+border:1px solid rgba(255,255,255,.2);
+box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.1),inset 0 0 24px rgba(255,255,255,.06),0 12px 40px rgba(0,0,0,.35);
+transition:transform .35s cubic-bezier(.3,1.4,.5,1),border-radius .35s}
+.glass::before{content:"";position:absolute;inset:0;pointer-events:none;
+background:radial-gradient(240px circle at var(--mx,25%) var(--my,0%),rgba(255,255,255,.3),transparent 60%)}
+.card:hover{transform:translateY(-6px) scale(1.02);border-radius:36px}
+
+section{padding:90px 20px 40px;max-width:1000px;margin:0 auto}
+#home{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:20px;padding-top:60px}
+.tag{padding:8px 16px;font-size:13px;border-radius:999px}
+h1{margin:0;font-size:clamp(40px,10vw,88px);font-weight:800;line-height:1.05;letter-spacing:-.02em;background:linear-gradient(135deg,#fff,#c4b5fd 50%,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin:0;max-width:560px;font-size:clamp(15px,2.6vw,18px);line-height:1.7;color:var(--muted)}
+.btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.btn{padding:14px 28px;border-radius:999px;font:600 15px "Be Vietnam Pro",sans-serif;color:#fff;text-decoration:none;cursor:pointer;border:1px solid rgba(255,255,255,.25)}
+.btn.main{background:linear-gradient(135deg,rgba(139,92,246,.85),rgba(236,72,153,.85))}
+.btn:hover{transform:translateY(-3px) scale(1.04)}
+h2{font-size:clamp(26px,5vw,40px);margin:0 0 24px;font-weight:800;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.card{padding:26px}
+.card .ic{font-size:32px;margin-bottom:10px}
+.card h3{margin:0 0 8px;font-size:18px}
+.card p{margin:0;color:var(--muted);line-height:1.65;font-size:14px}
+.shot{aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;padding:0}
+.shot span{position:relative;z-index:1}
+.play{padding:44px 24px;text-align:center}
+.play p{color:var(--muted);margin:0 0 22px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 20px 140px}
+
+/* thanh menu dưới */
+.dock{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;padding:6px;border-radius:999px;z-index:20;max-width:calc(100% - 20px)}
+.dock:hover{transform:translateX(-50%)}
+.pill{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:999px;background:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 16px rgba(0,0,0,.25);transition:transform .5s cubic-bezier(.3,1.35,.5,1),width .5s cubic-bezier(.3,1.35,.5,1)}
+.dock a{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 16px;min-width:68px;color:var(--muted);text-decoration:none;font-size:11px;font-weight:600;transition:color .3s}
+.dock a.on{color:#fff}
+.dock svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* chữ chào mừng */
+#intro{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:#05040c;transition:opacity .9s ease,visibility .9s}
+#intro.out{opacity:0;visibility:hidden}
+#intro h1{font-size:clamp(30px,8vw,72px);max-width:900px;line-height:1.25}
+.w{display:inline-block;opacity:0;filter:blur(14px);transform:translateY(24px) scale(.9);animation:wi .9s cubic-bezier(.2,.8,.2,1) forwards;margin:0 .14em}
+@keyframes wi{to{opacity:1;filter:blur(0);transform:none}}
+#intro small{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:12px}
+.rise{opacity:0;transform:translateY(30px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+body.ready .rise{opacity:1;transform:none}
+body.ready .rise:nth-child(2){transition-delay:.15s}body.ready .rise:nth-child(3){transition-delay:.3s}body.ready .rise:nth-child(4){transition-delay:.45s}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
 </head>
-<body>
-<div class="shader-frame"><canvas id="c"></canvas></div>
-<nav class="dock" id="dock">
-  <a href="#home">Home</a><a href="#work">Work</a><a href="#about">About</a><a href="#blog">Blog</a><a href="#contact">Contact</a>
+<body class="lock">
+<div class="bg"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+
+<div id="intro"><h1 id="welcome">Chào mừng bạn đến trang web của Hoàng</h1><small>Chạm để bỏ qua</small></div>
+
+<main>
+<section id="home">
+  <div class="glass tag rise">🎮 Game mới của Hoàng</div>
+  <h1 class="rise">Tên Game Của Hoàng</h1>
+  <p class="lead rise">Một thế giới game đầy màu sắc do Hoàng tự tay tạo nên. Khám phá, thử thách bản thân và chia sẻ cùng bạn bè.</p>
+  <div class="btns rise"><a class="btn main glass" href="#play" data-go="play">Chơi ngay</a><a class="btn glass" href="#features" data-go="features">Tìm hiểu thêm</a></div>
+</section>
+
+<section id="features">
+  <h2>Điểm nổi bật</h2>
+  <div class="grid">
+    <div class="glass card"><div class="ic">✨</div><h3>Đồ họa sống động</h3><p>Hình ảnh và hiệu ứng mượt mà, màu sắc rực rỡ.</p></div>
+    <div class="glass card"><div class="ic">🕹️</div><h3>Lối chơi cuốn hút</h3><p>Dễ làm quen nhưng đủ sâu để bạn muốn chơi mãi.</p></div>
+    <div class="glass card"><div class="ic">🌍</div><h3>Chơi mọi lúc</h3><p>Chơi được trên điện thoại và máy tính, mọi lúc mọi nơi.</p></div>
+  </div>
+</section>
+
+<section id="gallery">
+  <h2>Hình ảnh</h2>
+  <div class="grid">
+    <div class="glass card shot"><span>Ảnh gameplay 1</span></div>
+    <div class="glass card shot"><span>Ảnh gameplay 2</span></div>
+    <div class="glass card shot"><span>Ảnh gameplay 3</span></div>
+  </div>
+</section>
+
+<section id="play">
+  <div class="glass play">
+    <h2>Sẵn sàng chơi chưa?</h2>
+    <p>Tải game và bắt đầu cuộc phiêu lưu của bạn ngay hôm nay.</p>
+    <a class="btn main glass" href="#play">Tải game</a>
+  </div>
+</section>
+<footer>© Hoàng · Làm bằng đam mê</footer>
+</main>
+
+<nav class="glass dock" id="dock">
+  <i class="pill" id="pill"></i>
+  <a href="#home" data-go="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>Trang chủ</a>
+  <a href="#features" data-go="features"><svg viewBox="0 0 24 24"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7Z"/></svg>Nổi bật</a>
+  <a href="#gallery" data-go="gallery"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Hình ảnh</a>
+  <a href="#play" data-go="play"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>Tải game</a>
 </nav>
-<div class="hero">
-  <h1>CLOUD FIELD</h1>
-  <p>Shader mây · pixel · dither · scanlines</p>
-</div>
+
 <script>
 (function(){
-  var P={hue:0,sat:1.31,bright:1,pixel:2,levels:256,noise:0,scan:0,speed:1.29,prox:132,grow:54};
-  var cv=document.getElementById('c');
-  var gl=cv.getContext('webgl');
-  var vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-  var fs='precision highp float;uniform vec2 r;uniform float t;uniform float hue,sat,br,lv,nz,sc,sp;'+
-  'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}'+
-  'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}'+
-  'float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.02+7.3;a*=.5;}return v;}'+
-  'float b2(vec2 p){p=mod(p,2.);return mod(2.*p.x+3.*p.y,4.);}'+
-  'float b4(vec2 p){return (4.*b2(p)+b2(floor(p/2.)))/16.;}'+
-  'vec3 hs(vec3 c,float a){float k=cos(a),s=sin(a);mat3 m=mat3(.299+.701*k+.168*s,.587-.587*k+.330*s,.114-.114*k-.497*s,.299-.299*k-.328*s,.587+.413*k+.035*s,.114-.114*k+.292*s,.299-.300*k+1.25*s,.587-.588*k-1.05*s,.114+.886*k-.203*s);return m*c;}'+
-  'void main(){vec2 p=(gl_FragCoord.xy-.5*r)/r.y;float tt=t*.08*sp;vec2 q=p*1.7;'+
-  'float a=fbm(q+vec2(tt,0.));float b=fbm(q+a*1.6+vec2(0.,-tt));float c=fbm(q*1.2+b*2.+tt*.5);'+
-  'float d=length(p-vec2(0.,.04));float portal=exp(-pow(d*2.4,2.))+.35*exp(-pow((d-.28-.03*sin(t*sp))*7.,2.));'+
-  'float v=clamp(c*1.05+portal*.55,0.,1.);'+
-  'vec3 col=mix(vec3(.02,.0,.09),vec3(.32,.12,.78),smoothstep(.1,.55,v));col=mix(col,vec3(1.,.38,.82),smoothstep(.5,.85,v));col=mix(col,vec3(1.,.92,.7),smoothstep(.85,1.,v));'+
-  'col=hs(col,hue);float g=dot(col,vec3(.299,.587,.114));col=mix(vec3(g),col,sat)*br;'+
-  'col+=(h(gl_FragCoord.xy+floor(t*12.))-.5)*.08*nz;'+
-  'col=floor(col*(lv-1.)+b4(gl_FragCoord.xy))/(lv-1.);'+
-  'float row=mod(floor(gl_FragCoord.y),2.);col*=1.-sc*row;'+
-  'gl_FragColor=vec4(clamp(col,0.,1.),1.);}';
-  function sh(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s;}
-  var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
-  var buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-  var loc=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-  function U(n){return gl.getUniformLocation(pr,n);}
-  var u={r:U('r'),t:U('t'),hue:U('hue'),sat:U('sat'),br:U('br'),lv:U('lv'),nz:U('nz'),sc:U('sc'),sp:U('sp')};
-  function resize(){cv.width=Math.max(1,Math.floor(innerWidth/P.pixel));cv.height=Math.max(1,Math.floor(innerHeight/P.pixel));gl.viewport(0,0,cv.width,cv.height);}
-  addEventListener('resize',resize);resize();
-  var t0=performance.now();
-  function frame(now){
-    gl.uniform2f(u.r,cv.width,cv.height);gl.uniform1f(u.t,(now-t0)/1000);
-    gl.uniform1f(u.hue,P.hue);gl.uniform1f(u.sat,P.sat);gl.uniform1f(u.br,P.bright);gl.uniform1f(u.lv,P.levels);
-    gl.uniform1f(u.nz,P.noise);gl.uniform1f(u.sc,P.scan);gl.uniform1f(u.sp,P.speed);
-    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
+  var body=document.body,intro=document.getElementById('intro');
+  // hiệu ứng chữ chào mừng
+  var h=document.getElementById('welcome'),words=h.textContent.split(' ');
+  h.innerHTML=words.map(function(w,i){return '<span class="w" style="animation-delay:'+(.3+i*.28)+'s">'+w+'</span>';}).join(' ');
+  var done=false;
+  function finish(){if(done)return;done=true;intro.classList.add('out');body.classList.remove('lock');body.classList.add('ready');place(document.querySelector('#dock a.on'));}
+  setTimeout(finish,.3*1000+words.length*280+1800);
+  intro.addEventListener('click',finish);
 
-  var items=[].slice.call(document.querySelectorAll('#dock a'));
-  function reset(){items.forEach(function(a){a.style.width='';});}
-  function move(x,y){
-    items.forEach(function(a){
-      var b=a.getBoundingClientRect();var cx=b.left+b.width/2,cy=b.top+b.height/2;
-      var d=Math.hypot(x-cx,y-cy);var k=Math.max(0,1-d/P.prox);
-      a.style.width=(64+P.grow*k)+'px';
-    });
-  }
-  addEventListener('mousemove',function(e){move(e.clientX,e.clientY);});
-  addEventListener('touchmove',function(e){var t=e.touches[0];move(t.clientX,t.clientY);},{passive:true});
-  addEventListener('mouseleave',reset);addEventListener('touchend',reset);
+  // ánh sáng theo con trỏ trên kính
+  document.addEventListener('pointermove',function(e){
+    var g=e.target.closest&&e.target.closest('.glass');if(!g)return;
+    var r=g.getBoundingClientRect();
+    g.style.setProperty('--mx',(e.clientX-r.left)+'px');g.style.setProperty('--my',(e.clientY-r.top)+'px');
+  });
+
+  // thanh menu dưới
+  var links=[].slice.call(document.querySelectorAll('#dock a')),pill=document.getElementById('pill');
+  function place(el){if(!el)return;pill.style.width=el.offsetWidth+'px';pill.style.transform='translateX('+el.offsetLeft+'px)';}
+  function setOn(id){links.forEach(function(a){var on=a.dataset.go===id;a.classList.toggle('on',on);if(on)place(a);});}
+  document.querySelectorAll('[data-go]').forEach(function(a){
+    a.addEventListener('click',function(e){e.preventDefault();var t=document.getElementById(a.dataset.go);if(t)t.scrollIntoView({behavior:'smooth'});});
+  });
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)setOn(e.target.id);});},{rootMargin:'-45% 0px -50% 0px'});
+  ['home','features','gallery','play'].forEach(function(id){io.observe(document.getElementById(id));});
+  addEventListener('resize',function(){place(document.querySelector('#dock a.on'));});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){place(document.querySelector('#dock a.on'));});
 })();
 </script>
 </body>
